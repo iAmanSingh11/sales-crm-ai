@@ -5,9 +5,9 @@ import plotly.express as px
 from data import load_leads, add_lead, delete_lead
 from ai_helper import get_lead_insight, generate_followup_email, get_lead_score
 
-st.set_page_config(page_title="SalesAI CRM", page_icon="🤝", layout="wide")
+st.set_page_config(page_title="SalesAI CRM", layout="wide")
 
-# ── CUSTOM CSS ──────────────────────────────────────────
+
 st.markdown("""
 <style>
     /* Main background */
@@ -115,35 +115,34 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ── SIDEBAR ─────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("## 🤝 SalesAI CRM")
+    st.markdown("## SalesAI CRM")
     st.markdown("*Inspired by Salesforce Einstein*")
     st.divider()
-    page = st.radio("", ["📊 Dashboard", "👥 Leads", "🗂️ Pipeline", "➕ Add Lead", "✉️ Email Generator", "🤖 Objection Handler", "📋 Activity Log"])
+    page = st.radio("", ["Dashboard", "Leads", "Pipeline", "Add Lead", "Email Generator", " Objection Handler", "Activity Log"])
     st.divider()
     leads_all = load_leads()
     st.markdown(f"**{len(leads_all)}** total leads")
-    st.markdown(f"🔥 **{len([l for l in leads_all if l['tag']=='hot'])}** hot")
-    st.markdown(f"🌤️ **{len([l for l in leads_all if l['tag']=='warm'])}** warm")
-    st.markdown(f"❄️ **{len([l for l in leads_all if l['tag']=='cold'])}** cold")
+    st.markdown(f"**{len([l for l in leads_all if l['tag']=='hot'])}** hot")
+    st.markdown(f"**{len([l for l in leads_all if l['tag']=='warm'])}** warm")
+    st.markdown(f" **{len([l for l in leads_all if l['tag']=='cold'])}** cold")
 
 # ── DASHBOARD ───────────────────────────────────────────
-if page == "📊 Dashboard":
+if page == "Dashboard":
     st.markdown('<div class="page-title">Dashboard</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Overview of your sales pipeline</div>', unsafe_allow_html=True)
 
     leads = load_leads()
 
     if not leads:
-        st.info("No leads yet. Go to ➕ Add Lead to get started.")
+        st.info("No leads yet. Go to Add Lead to get started.")
     else:
         # Metrics
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Total Leads", len(leads))
-        col2.metric("Hot 🔥", len([l for l in leads if l["tag"] == "hot"]))
-        col3.metric("Warm 🌤️", len([l for l in leads if l["tag"] == "warm"]))
-        col4.metric("Cold ❄️", len([l for l in leads if l["tag"] == "cold"]))
+        col2.metric("Hot", len([l for l in leads if l["tag"] == "hot"]))
+        col3.metric("Warm", len([l for l in leads if l["tag"] == "warm"]))
+        col4.metric("Cold", len([l for l in leads if l["tag"] == "cold"]))
 
         st.markdown("---")
 
@@ -182,15 +181,14 @@ if page == "📊 Dashboard":
         # CSV Export
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
-            label="📁 Export All Leads to CSV",
+            label="Export All Leads to CSV",
             data=csv,
             file_name="leads.csv",
             mime="text/csv",
             use_container_width=True
         )
 
-# ── LEADS ───────────────────────────────────────────────
-elif page == "👥 Leads":
+elif page == "Leads":
     st.markdown('<div class="page-title">Lead Management</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">View, analyse and manage your leads</div>', unsafe_allow_html=True)
 
@@ -200,7 +198,7 @@ elif page == "👥 Leads":
         st.info("No leads found. Add one first!")
     else:
         col_search, col_filter = st.columns([3,1])
-        search = col_search.text_input("🔍 Search by name or company", label_visibility="collapsed", placeholder="Search by name or company...")
+        search = col_search.text_input("Search by name or company", label_visibility="collapsed", placeholder="Search by name or company...")
         tag_filter = col_filter.selectbox("Filter", ["All", "hot", "warm", "cold"], label_visibility="collapsed")
 
         if search:
@@ -212,7 +210,7 @@ elif page == "👥 Leads":
         st.markdown(f"Showing **{len(leads)}** leads")
 
         for lead in leads:
-            emoji = '🔥' if lead['tag']=='hot' else '🌤️' if lead['tag']=='warm' else '❄️'
+            
             badge = f'<span class="badge-{lead["tag"]}">{lead["tag"].upper()}</span>'
 
             with st.expander(f"{emoji}  {lead['name']} — {lead['company']}  |  {lead['stage']}"):
@@ -226,12 +224,12 @@ elif page == "👥 Leads":
                         <span style="color:#6b7a8d;font-size:14px;">{lead['stage']}</span>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;color:#444;">
-                        <div>📧 {lead['email'] or '—'}</div>
-                        <div>📞 {lead['phone'] or '—'}</div>
-                        <div>🏢 {lead['company']}</div>
+                        <div> {lead['email'] or '—'}</div>
+                        <div> {lead['phone'] or '—'}</div>
+                        <div> {lead['company']}</div>
                     </div>
                     <div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:8px;font-size:14px;color:#555;">
-                        📝 {lead['notes'] or 'No notes added.'}
+                        {lead['notes'] or 'No notes added.'}
                     </div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -239,45 +237,45 @@ elif page == "👥 Leads":
                 col1, col2, col3, col4 = st.columns([2,2,2,1])
 
                 with col1:
-                    if st.button("🤖 Get AI Insight", key=f"insight_{lead['id']}", use_container_width=True):
+                    if st.button("Get AI Insight", key=f"insight_{lead['id']}", use_container_width=True):
                         with st.spinner("Analysing with AI..."):
                             insight = get_lead_insight(
                                 lead["name"], lead["company"],
                                 lead["stage"], lead["notes"]
                             )
-                        log_activity("🤖 AI Insight generated", lead["name"], lead["company"])
+                        log_activity("AI Insight generated", lead["name"], lead["company"])
                         st.markdown(f'<div class="ai-box">{insight}</div>', unsafe_allow_html=True)
 
                 with col2:
-                    if st.button("📊 Score this Lead", key=f"score_{lead['id']}", use_container_width=True):
+                    if st.button("Score this Lead", key=f"score_{lead['id']}", use_container_width=True):
                         with st.spinner("Scoring lead..."):
                             score = get_lead_score(
                                 lead["name"], lead["company"],
                                 lead["stage"], lead["notes"]
                             )
-                        log_activity("📊 Lead scored", lead["name"], lead["company"])
+                        log_activity("Lead scored", lead["name"], lead["company"])
                         st.markdown(f'<div class="ai-box">{score}</div>', unsafe_allow_html=True)
 
                 with col3:
-                    if st.button("✉️ Generate Email", key=f"email_{lead['id']}", use_container_width=True):
+                    if st.button("Generate Email", key=f"email_{lead['id']}", use_container_width=True):
                         with st.spinner("Writing email..."):
                             email_text = generate_followup_email(
                                 lead["name"], lead["company"], lead["notes"]
                             )
-                        log_activity("✉️ Email generated", lead["name"], lead["company"])
+                        log_activity("Email generated", lead["name"], lead["company"])
                         st.markdown(f'<div class="ai-box">{email_text}</div>', unsafe_allow_html=True)
 
                 with col4:
-                    if st.button("🗑️ Delete", key=f"del_{lead['id']}", use_container_width=True):
+                    if st.button("Delete", key=f"del_{lead['id']}", use_container_width=True):
                         delete_lead(lead["id"])
                         st.rerun()
 
                 # Timestamp
                 if lead.get("created_at"):
-                    st.caption(f"🕒 Added on {lead['created_at']}")
+                    st.caption(f"Added on {lead['created_at']}")
 
-# ── ADD LEAD ────────────────────────────────────────────
-elif page == "➕ Add Lead":
+
+elif page == "Add Lead":
     st.markdown('<div class="page-title">Add New Lead</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Fill in the details below to add a new lead</div>', unsafe_allow_html=True)
 
@@ -285,34 +283,34 @@ elif page == "➕ Add Lead":
         st.markdown('<div class="crm-card">', unsafe_allow_html=True)
 
         col1, col2 = st.columns(2)
-        name = col1.text_input("👤 Name *")
-        company = col2.text_input("🏢 Company *")
+        name = col1.text_input("Name *")
+        company = col2.text_input("Company *")
 
         col3, col4 = st.columns(2)
-        email = col3.text_input("📧 Email")
-        phone = col4.text_input("📞 Phone")
+        email = col3.text_input("Email")
+        phone = col4.text_input("Phone")
 
-        notes = st.text_area("📝 Interaction Notes (used for AI insights)", height=130,
+        notes = st.text_area("Interaction Notes (used for AI insights)", height=130,
                              placeholder="e.g. Had a great intro call. Budget confirmed ₹30L. Decision by Q3. Main concern is onboarding time.")
 
         col5, col6 = st.columns(2)
-        stage = col5.selectbox("📌 Stage", ["Prospect", "Qualified", "Demo", "Proposal", "Closed Won", "Closed Lost"])
-        tag = col6.selectbox("🏷️ Tag", ["hot", "warm", "cold"])
+        stage = col5.selectbox("Stage", ["Prospect", "Qualified", "Demo", "Proposal", "Closed Won", "Closed Lost"])
+        tag = col6.selectbox("Tag", ["hot", "warm", "cold"])
 
         st.markdown('</div>', unsafe_allow_html=True)
 
-        submitted = st.form_submit_button("✅ Save Lead", use_container_width=True)
+        submitted = st.form_submit_button("Save Lead", use_container_width=True)
         if submitted:
             if not name or not company:
                 st.error("Name and Company are required.")
             else:
                 add_lead(name, company, email, phone, notes, stage, tag)
-                log_activity("➕ Lead added", name, company)
-                st.success(f"🎉 Lead '{name}' from {company} added successfully!")
+                log_activity("Lead added", name, company)
+                st.success(f"Lead '{name}' from {company} added successfully!")
                 st.balloons()
 
-# ── EMAIL GENERATOR ─────────────────────────────────────
-elif page == "✉️ Email Generator":
+
+elif page == "Email Generator":
     st.markdown('<div class="page-title">AI Email Generator</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Generate personalised follow-up emails instantly</div>', unsafe_allow_html=True)
 
@@ -323,7 +321,7 @@ elif page == "✉️ Email Generator":
 
         if leads:
             options = {f"{l['name']} – {l['company']}": l for l in leads}
-            selected = st.selectbox("📋 Pick a lead", ["Manual entry"] + list(options.keys()))
+            selected = st.selectbox("Pick a lead", ["Manual entry"] + list(options.keys()))
             if selected != "Manual entry":
                 lead = options[selected]
                 name = lead["name"]
@@ -332,30 +330,30 @@ elif page == "✉️ Email Generator":
                 st.info(f"Using notes from {lead['name']}'s profile.")
             else:
                 col1, col2 = st.columns(2)
-                name = col1.text_input("👤 Lead Name")
-                company = col2.text_input("🏢 Company")
-                notes = st.text_area("📝 Context / Notes")
+                name = col1.text_input("Lead Name")
+                company = col2.text_input("Company")
+                notes = st.text_area("Context / Notes")
         else:
             col1, col2 = st.columns(2)
-            name = col1.text_input("👤 Lead Name")
-            company = col2.text_input("🏢 Company")
-            notes = st.text_area("📝 Context / Notes")
+            name = col1.text_input("Lead Name")
+            company = col2.text_input("Company")
+            notes = st.text_area("Context / Notes")
 
         st.markdown('</div>', unsafe_allow_html=True)
-        submitted = st.form_submit_button("✉️ Generate Email", use_container_width=True)
+        submitted = st.form_submit_button("Generate Email", use_container_width=True)
 
     if submitted:
         if not name or not company:
             st.error("Name and company are required.")
         else:
-            with st.spinner("✍️ Writing your personalised email..."):
+            with st.spinner("Writing your personalised email..."):
                 email_text = generate_followup_email(name, company, notes)
             st.markdown("### Generated Email")
             st.markdown(f'<div class="ai-box">{email_text}</div>', unsafe_allow_html=True)
-            st.text_area("📋 Copy from here:", email_text, height=300)
+            st.text_area("Copy from here:", email_text, height=300)
 
-# ── PIPELINE KANBAN ─────────────────────────────────────
-elif page == "🗂️ Pipeline":
+
+elif page == "Pipeline":
     st.markdown('<div class="page-title">Sales Pipeline</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Drag-and-drop style view of your leads by stage</div>', unsafe_allow_html=True)
 
@@ -370,14 +368,7 @@ elif page == "🗂️ Pipeline":
         "Closed Won": "#d4edda",
         "Closed Lost": "#f8d7da"
     }
-    stage_icons = {
-        "Prospect": "🔍",
-        "Qualified": "✅",
-        "Demo": "🖥️",
-        "Proposal": "📄",
-        "Closed Won": "🏆",
-        "Closed Lost": "❌"
-    }
+    
 
     if not leads:
         st.info("No leads yet. Add some leads first!")
@@ -412,18 +403,18 @@ elif page == "🗂️ Pipeline":
 
                 st.markdown("</div>", unsafe_allow_html=True)
 
-# ── OBJECTION HANDLER ───────────────────────────────────
-elif page == "🤖 Objection Handler":
+
+elif page == "Objection Handler":
     st.markdown('<div class="page-title">AI Objection Handler</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Paste a customer objection — get the perfect response instantly</div>', unsafe_allow_html=True)
 
     with st.form("objection_form"):
-        objection = st.text_area("💬 Customer Objection", height=120,
+        objection = st.text_area("Customer Objection", height=120,
                                  placeholder='e.g. "Your product is too expensive compared to competitors."')
         col1, col2 = st.columns(2)
-        industry = col1.text_input("🏢 Industry (optional)", placeholder="e.g. Retail, SaaS, Healthcare")
-        product = col2.text_input("📦 Your Product (optional)", placeholder="e.g. CRM Software")
-        submitted = st.form_submit_button("🤖 Handle this Objection", use_container_width=True)
+        industry = col1.text_input("Industry (optional)", placeholder="e.g. Retail, SaaS, Healthcare")
+        product = col2.text_input("Your Product (optional)", placeholder="e.g. CRM Software")
+        submitted = st.form_submit_button("Handle this Objection", use_container_width=True)
 
     if submitted:
         if not objection:
@@ -445,8 +436,8 @@ elif page == "🤖 Objection Handler":
                 result = ask_ai(prompt)
             st.markdown(f'<div class="ai-box">{result}</div>', unsafe_allow_html=True)
 
-# ── ACTIVITY LOG ────────────────────────────────────────
-elif page == "📋 Activity Log":
+
+elif page == "Activity Log":
     st.markdown('<div class="page-title">Activity Log</div>', unsafe_allow_html=True)
     st.markdown('<div class="page-sub">Every action tracked automatically</div>', unsafe_allow_html=True)
 
@@ -469,6 +460,6 @@ elif page == "📋 Activity Log":
             with col2:
                 st.markdown(f"""
                 <div style="padding-top:18px;font-size:12px;color:#6b7a8d;text-align:right;">
-                    🕒 {act['time']}
+                     {act['time']}
                 </div>
                 """, unsafe_allow_html=True)
